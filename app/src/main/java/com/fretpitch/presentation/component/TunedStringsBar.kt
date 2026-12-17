@@ -17,12 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fretpitch.domain.model.GuitarString
 import com.fretpitch.presentation.theme.AccentGreen
 import com.fretpitch.presentation.theme.DarkSurfaceVariant
 import com.fretpitch.presentation.theme.TextSecondary
+import com.fretpitch.presentation.util.nameResId
 
 @Composable
 fun TunedStringsBar(
@@ -43,13 +45,13 @@ fun TunedStringsBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (tuned) AccentGreen else DarkSurfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = string.noteName,
+                        text = stringResource(string.note.nameResId()),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (tuned) {

@@ -25,6 +25,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val SELECTED_NOTES = stringSetPreferencesKey("selected_notes")
         val SELECTED_STRINGS = stringSetPreferencesKey("selected_strings")
         val INCLUDE_SHARPS = booleanPreferencesKey("include_sharps")
+        val SESSION_LIMIT = intPreferencesKey("session_limit")
     }
 
     override val speedLevel: Flow<Int> = dataStore.data.map { preferences ->
@@ -58,6 +59,11 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         preferences[PreferencesKeys.INCLUDE_SHARPS] ?: true
     }
 
+    override val sessionLimit: Flow<Int?> = dataStore.data.map { preferences ->
+        val limit = preferences[PreferencesKeys.SESSION_LIMIT] ?: -1
+        if (limit == -1) null else limit
+    }
+
     override suspend fun updateSpeedLevel(level: Int) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.SPEED_LEVEL] = level
@@ -74,6 +80,12 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun updateIncludeSharps(include: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.INCLUDE_SHARPS] = include
+        }
+    }
+
+    override suspend fun updateSessionLimit(limit: Int?) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.SESSION_LIMIT] = limit ?: -1
         }
     }
 }

@@ -81,6 +81,11 @@ class MainViewModel @Inject constructor(
                 _uiState.update { it.copy(includeSharps = include) }
             }
         }
+        viewModelScope.launch {
+            userPreferencesRepository.sessionLimit.collectLatest { limit ->
+                _uiState.update { it.copy(sessionLimit = limit) }
+            }
+        }
     }
 
     fun toggleNote(note: Note) {
@@ -123,6 +128,12 @@ class MainViewModel @Inject constructor(
         val newMode = _uiState.value.mode.copy(selectedStrings = GuitarString.all().toSet())
         _uiState.update { it.copy(mode = newMode) }
         viewModelScope.launch { userPreferencesRepository.updateAppMode(newMode) }
+    }
+
+    fun setSessionLimit(limit: Int?) {
+        if (_uiState.value.isPlaying) return
+        _uiState.update { it.copy(sessionLimit = limit) }
+        viewModelScope.launch { userPreferencesRepository.updateSessionLimit(limit) }
     }
 
     fun setIncludeSharps(include: Boolean) {
@@ -334,11 +345,12 @@ class MainViewModel @Inject constructor(
 
     private fun handleResult(correct: Boolean) {
         val exercise = _uiState.value.currentExercise ?: return
+        val newAttempts = _uiState.value.attempts + ExerciseAttempt(exercise, correct)
 
         _uiState.update {
             it.copy(
                 feedback = if (correct) FeedbackState.Correct else FeedbackState.Incorrect,
-                attempts = it.attempts + ExerciseAttempt(exercise, correct)
+                attempts = newAttempts
             )
         }
 
@@ -346,6 +358,17 @@ class MainViewModel @Inject constructor(
             viewModelScope.launch { tonePlayer.playCorrect() }
         } else {
             viewModelScope.launch { tonePlayer.playIncorrect() }
+        }
+
+        // Check for session limit
+        val limit = _uiState.value.sessionLimit
+        if (limit != null && newAttempts.size >= limit) {
+            viewModelScope.launch {
+                delay(FEEDBACK_DISPLAY_MS)
+                if (_uiState.value.isPlaying) {
+                    stop()
+                }
+            }
         }
     }
 }

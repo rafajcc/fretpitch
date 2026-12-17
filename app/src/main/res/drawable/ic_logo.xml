@@ -1,12 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Clean logo without the dark background box -->
     <path
-        android:pathData="M54,30 L54,78 M42,42 L66,42 M42,54 L66,54 M42,66 L66,66"
-        android:strokeWidth="4"
-        android:strokeColor="#5C9CE6" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,4 C78,4 98,24 102,52 C106,78 88,100 66,104 C58,105 50,105 42,104 C20,100 2,78 6,52 C10,24 30,4 54,4 Z M54,16 C36,16 20,30 18,48 C16,66 28,88 48,96 C52,98 56,98 60,96 C80,88 92,66 90,48 C88,30 72,16 54,16 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,28 L60,28 L62,42 L46,42 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,18 L56,18 L56,26 L52,26 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,22 L46,22 L46,26 L44,26 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,22 L64,22 L64,26 L62,26 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,24 L42,24 L42,26 L40,26 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66,24 L68,24 L68,26 L66,26 Z" />
 </vector>

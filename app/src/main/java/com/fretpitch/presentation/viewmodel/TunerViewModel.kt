@@ -19,9 +19,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.abs
-import kotlin.math.log2
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 @HiltViewModel
 class TunerViewModel @Inject constructor(
@@ -36,42 +33,56 @@ class TunerViewModel @Inject constructor(
     private var listeningJob: Job? = null
     private var silenceJob: Job? = null
     private var lastTunedString: GuitarString? = null
+    
+    // Stability filter removed for higher sensitivity, 
+    // relying on PitchDetectorImpl null return for floor noise.
+    private var lastInTuneStatus: Boolean = false
 
     companion object {
-        private const val A4_FREQUENCY = 440f
-        private const val A4_MIDI = 69
-        private const val GUITAR_MIN_FREQUENCY = 75f
+        private const val GUITAR_MIN_FREQUENCY = 70f
         private const val GUITAR_MAX_FREQUENCY = 1100f
-        private const val MIN_AMPLITUDE = 0.003f
-        private const val PLAYED_NOTE_CONFIDENCE = 0.18f
-        private const val SILENCE_HOLD_MS = 2500L
-        private const val TUNED_HOLD_MS = 3500L
+        private const val MIN_AMPLITUDE = 0.002f // Max sensitivity
+        private const val PLAYED_NOTE_CONFIDENCE = 0.20f // Even more permissive
+        private const val SILENCE_HOLD_MS = 1500L
+        private const val TUNED_HOLD_MS = 2500L
     }
 
     fun startListening() {
         if (listeningJob?.isActive == true) return
 
         lastTunedString = null
+        lastInTuneStatus = false
+        
         _tunerState.update { it.copy(isListening = true) }
         pitchDetector.start()
 
         listeningJob = viewModelScope.launch {
             pitchDetector.pitchResults().collect { result ->
+                // Basic filtering
                 if (result.frequency < GUITAR_MIN_FREQUENCY ||
                     result.frequency > GUITAR_MAX_FREQUENCY ||
                     result.confidence > PLAYED_NOTE_CONFIDENCE ||
                     result.amplitude < MIN_AMPLITUDE
                 ) {
+                    lastInTuneStatus = false
                     return@collect
                 }
 
-                val midiNote = frequencyToMidi(result.frequency)
-                val note = frequencyMapper.midiNoteToNote(midiNote)
-                val exactFreq = midiToFrequency(midiNote)
-                val cents = frequencyToCents(result.frequency, exactFreq)
+                val midiNote = frequencyMapper.frequencyToMidiNote(result.frequency) ?: return@collect
+                val note = frequencyMapper.midiNoteToNote(midiNote) ?: return@collect
+                val exactFreq = frequencyMapper.midiNoteToFrequency(midiNote)
+                
+                // Frequency to cents offset calculation
+                val cents = if (exactFreq > 0f) {
+                    1200f * kotlin.math.log2(result.frequency / exactFreq)
+                } else 0f
+                
                 val matchedString = findMatchingString(midiNote)
                 val inTune = abs(cents) <= 5f
-                val justTuned = matchedString != null && inTune && matchedString != lastTunedString
+                
+                // Success sound logic: transition from not-in-tune to in-tune
+                val justTuned = inTune && !lastInTuneStatus && matchedString != null
+                lastInTuneStatus = inTune
 
                 if (matchedString != null && inTune &&
                     matchedString !in _tunerState.value.tunedStrings
@@ -99,7 +110,7 @@ class TunerViewModel @Inject constructor(
                     viewModelScope.launch { tonePlayer.playStringTuned() }
                 }
 
-                resetSilenceTimer(if (matchedString != null && inTune) TUNED_HOLD_MS else SILENCE_HOLD_MS)
+                resetSilenceTimer(if (inTune) TUNED_HOLD_MS else SILENCE_HOLD_MS)
             }
         }
     }
@@ -131,6 +142,7 @@ class TunerViewModel @Inject constructor(
         silenceJob = viewModelScope.launch {
             delay(holdMs)
             if (isActive) {
+                lastInTuneStatus = false
                 _tunerState.update {
                     it.copy(
                         detectedFrequency = 0f,
@@ -143,19 +155,6 @@ class TunerViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    private fun frequencyToMidi(frequency: Float): Int {
-        return (12f * log2(frequency / A4_FREQUENCY) + A4_MIDI).roundToInt()
-    }
-
-    private fun midiToFrequency(midi: Int): Float {
-        return A4_FREQUENCY * 2f.pow((midi - A4_MIDI) / 12f)
-    }
-
-    private fun frequencyToCents(detected: Float, target: Float): Float {
-        if (target <= 0f || detected <= 0f) return 0f
-        return 1200f * log2(detected / target)
     }
 
     private fun findMatchingString(midiNote: Int): GuitarString? {

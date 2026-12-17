@@ -108,8 +108,7 @@ fun MainScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_logo),
                             contentDescription = null,
-                            modifier = Modifier.size(32.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                            modifier = Modifier.size(32.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
@@ -210,11 +209,13 @@ fun MainScreen(
                         selectedNotes = uiState.mode.selectedNotes,
                         selectedStrings = uiState.mode.selectedStrings,
                         includeSharps = uiState.includeSharps,
+                        sessionLimit = uiState.sessionLimit,
                         onNoteToggle = viewModel::toggleNote,
                         onStringToggle = viewModel::toggleString,
                         onSelectAllNotes = viewModel::selectAllNotes,
                         onSelectAllStrings = viewModel::selectAllStrings,
-                        onSharpsToggle = viewModel::setIncludeSharps
+                        onSharpsToggle = viewModel::setIncludeSharps,
+                        onLimitChange = viewModel::setSessionLimit
                     )
                 }
             }
@@ -236,6 +237,7 @@ private fun PracticeSection(
                 selectedNotes = uiState.mode.selectedNotes,
                 selectedStrings = uiState.mode.selectedStrings,
                 includeSharps = uiState.includeSharps,
+                sessionLimit = uiState.sessionLimit,
                 onClick = onModeClick,
                 modifier = Modifier.fillMaxWidth()
             )

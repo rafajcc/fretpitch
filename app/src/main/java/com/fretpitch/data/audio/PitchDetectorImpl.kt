@@ -45,7 +45,7 @@ class PitchDetectorImpl @Inject constructor(
                         _pitchResults.emit(result)
                     }
                 }
-                delay(10)
+                delay(30) // Optimized processing interval
             }
         }
     }
@@ -108,18 +108,9 @@ class PitchDetectorImpl @Inject constructor(
             }
         }
 
-        // If no lag was found below threshold, use the global minimum
-        if (tau == -1) {
-            var minVal = 1f
-            for (t in minLag until maxLag) {
-                if (yinBuffer[t] < minVal) {
-                    minVal = yinBuffer[t]
-                    tau = t
-                }
-            }
-        }
-
-        if (tau == -1 || yinBuffer[tau] >= 0.5f) return null
+        // NO FALLBACK to global minimum. If it's not clear enough, we return null
+        // to avoid jumping to wrong notes (like the accidental "Do" on noise).
+        if (tau == -1) return null
 
         // Step 4: Parabolic Interpolation
         val refinedTau = if (tau > 0 && tau < maxLag - 1) {
@@ -143,7 +134,7 @@ class PitchDetectorImpl @Inject constructor(
 
         return PitchResult(
             frequency = frequency,
-            confidence = yinBuffer[tau], // In YIN, lower is better confidence
+            confidence = yinBuffer[tau],
             amplitude = rms
         )
     }

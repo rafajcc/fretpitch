@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fretpitch.R
+import com.fretpitch.domain.model.Note
 import com.fretpitch.domain.model.SessionResult
 import com.fretpitch.presentation.util.nameResId
 
@@ -27,6 +28,19 @@ fun StatsPanel(
     sessionResult: SessionResult,
     modifier: Modifier = Modifier
 ) {
+    // 1. Sort Notes strictly by their natural musical order (C, C#, D... which matches Do, Do#, Re...)
+    // Since Note enum is declared as C, C_SHARP, D... its natural enum order is exactly Do, Do#, Re, Mi, Fa, Sol, La, Si.
+    val sortedNoteStats = sessionResult.noteStats.entries
+        .sortedBy { it.key.ordinal }
+
+    // 2. Sort Strings by number (String 1 to 6)
+    val sortedStringStats = sessionResult.stringStats.entries
+        .sortedBy { it.key.number }
+
+    // 3. Sort Combinations by Note order first, and then by String number
+    val sortedCombinationStats = sessionResult.combinationStats.entries
+        .sortedWith(compareBy({ it.key.first.ordinal }, { it.key.second.number }))
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -96,13 +110,13 @@ fun StatsPanel(
 
         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
 
-        if (sessionResult.noteStats.isNotEmpty()) {
+        if (sortedNoteStats.isNotEmpty()) {
             Text(
                 text = stringResource(R.string.by_note),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
             )
-            sessionResult.noteStats.forEach { (note, result) ->
+            sortedNoteStats.forEach { (note, result) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -121,7 +135,7 @@ fun StatsPanel(
             }
         }
 
-        if (sessionResult.stringStats.isNotEmpty()) {
+        if (sortedStringStats.isNotEmpty()) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
@@ -129,7 +143,7 @@ fun StatsPanel(
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
             )
-            sessionResult.stringStats.forEach { (guitarString, result) ->
+            sortedStringStats.forEach { (guitarString, result) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -148,7 +162,7 @@ fun StatsPanel(
             }
         }
 
-        if (sessionResult.combinationStats.isNotEmpty()) {
+        if (sortedCombinationStats.isNotEmpty()) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
@@ -156,7 +170,7 @@ fun StatsPanel(
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
             )
-            sessionResult.combinationStats.forEach { (pair, result) ->
+            sortedCombinationStats.forEach { (pair, result) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween

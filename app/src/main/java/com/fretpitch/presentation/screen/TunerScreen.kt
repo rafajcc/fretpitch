@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fretpitch.R
+import com.fretpitch.domain.model.GuitarString
 import com.fretpitch.presentation.component.TunedStringsBar
 import com.fretpitch.presentation.component.TunerGauge
 import com.fretpitch.presentation.theme.AccentGreen
@@ -237,8 +238,17 @@ fun TunerScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
+                        val allStrings = GuitarString.all().sortedByDescending { it.number }
+                        val stringNames = StringBuilder()
+                        allStrings.forEachIndexed { index, guitarString ->
+                            stringNames.append(stringResource(guitarString.note.nameResId()))
+                            if (index < allStrings.size - 1) {
+                                stringNames.append(" \u2022 ")
+                            }
+                        }
+
                         Text(
-                            text = "E \u2022 A \u2022 D \u2022 G \u2022 B \u2022 E",
+                            text = stringNames.toString(),
                             style = MaterialTheme.typography.titleMedium,
                             color = TextSecondary.copy(alpha = 0.3f),
                             textAlign = TextAlign.Center

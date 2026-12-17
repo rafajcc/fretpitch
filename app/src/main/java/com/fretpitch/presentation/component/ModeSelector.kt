@@ -36,6 +36,7 @@ fun ModeSelector(
     selectedNotes: Set<Note>,
     selectedStrings: Set<GuitarString>,
     includeSharps: Boolean,
+    sessionLimit: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -43,6 +44,12 @@ fun ModeSelector(
         selectedNotes.size
     } else {
         selectedNotes.count { !it.isSharp }
+    }
+
+    val limitText = if (sessionLimit == null) {
+        stringResource(R.string.limit_none).lowercase()
+    } else {
+        stringResource(R.string.limit_format, sessionLimit)
     }
 
     OutlinedCard(
@@ -69,7 +76,8 @@ fun ModeSelector(
                     text = stringResource(
                         R.string.selection_summary,
                         selectedStrings.size,
-                        displayNotesCount
+                        displayNotesCount,
+                        limitText
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -90,18 +98,49 @@ fun ModeSelectorSheetContent(
     selectedNotes: Set<Note>,
     selectedStrings: Set<GuitarString>,
     includeSharps: Boolean,
+    sessionLimit: Int?,
     onNoteToggle: (Note) -> Unit,
     onStringToggle: (GuitarString) -> Unit,
     onSelectAllNotes: () -> Unit,
     onSelectAllStrings: () -> Unit,
-    onSharpsToggle: (Boolean) -> Unit
+    onSharpsToggle: (Boolean) -> Unit,
+    onLimitChange: (Int?) -> Unit
 ) {
+    val limits = listOf(null, 20, 30, 50, 75, 100)
+    
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
             .padding(bottom = 48.dp)
     ) {
+        // Session Limit
+        Text(
+            text = stringResource(R.string.label_session_limit),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            limits.forEach { limit ->
+                FilterChip(
+                    selected = sessionLimit == limit,
+                    onClick = { onLimitChange(limit) },
+                    label = {
+                        Text(
+                            text = if (limit == null) stringResource(R.string.limit_none) 
+                                   else stringResource(R.string.limit_format, limit)
+                        )
+                    }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
         // Strings Selection
         Row(
             modifier = Modifier.fillMaxWidth(),

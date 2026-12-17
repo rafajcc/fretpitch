@@ -10,6 +10,7 @@ import com.fretpitch.domain.usecase.ExerciseAttempt
 data class MainUiState(
     val mode: AppMode = AppMode(),
     val includeSharps: Boolean = true,
+    val sessionLimit: Int? = null,
     val speedLevel: Int = 6,
     val isPlaying: Boolean = false,
     val currentExercise: Exercise? = null,

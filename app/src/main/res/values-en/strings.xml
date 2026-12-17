@@ -35,8 +35,11 @@
     <!-- Stats -->
     <string name="results">Results</string>
     <string name="setup_practice">Practice Setup</string>
-    <string name="selection_summary">%1$d strings, %2$d notes</string>
+    <string name="selection_summary">%1$d strings, %2$d notes · Session: %3$s</string>
     <string name="all_items">All</string>
+    <string name="label_session_limit">Session limit</string>
+    <string name="limit_none">No limit</string>
+    <string name="limit_format">%d notes</string>
     <string name="time_format">Time: %s</string>
     <string name="correct_count">Correct</string>
     <string name="incorrect_count">Misses</string>
